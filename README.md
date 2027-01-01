@@ -1,0 +1,55 @@
+# Ground Zero — v0.2.0
+Your local-first project workspace. This initial release is designed for one person, running on Windows first and Linux later.
+
+## Run on Windows
+1. Install Node.js 24 LTS (https://nodejs.org/).
+2. Extract this ZIP into a folder you own (e.g. Documents\Ground Zero).
+3. Double-click `Start Ground Zero.cmd`, or open PowerShell in the extracted folder and run `npm start`.
+4. Open http://127.0.0.1:8787 in your browser. Keep the terminal open while using the application.
+No npm package installation, API key, online account, or paid service is needed. The app binds to loopback only. Stop it with Ctrl+C.
+
+## Linux
+Install Node.js 24, change into the extracted directory and run `npm start`. Open the same local address.
+
+## What works
+- Create/edit/archive/restore projects; project status, color, due date, progress.
+- Project task boards with drag-and-drop, priorities, due dates, completion and editing.
+- Markdown document editor and basic safe preview (headings, lists, emphasis, code blocks, blockquotes).
+- Timestamped project logs including decisions, issues and milestones.
+- Workspace search, recent activity, JSON data export.
+- Local SQLite persistence in data/workspace.sqlite; no data leaves the app by default.
+- Local MCP stdio server with read/write tools sharing the SQLite database.
+
+## AI connection (not installed or verified in ChatGPT)
+The MCP service is a first implementation of the stdio JSON-RPC interface. It can be tested separately with a compatible MCP client. Configure a local MCP server with command `node`, arguments containing the full path to mcp.mjs, working directory set to the Ground Zero folder. Both processes must use the same database location; set WORKSPACE_DB to the absolute path if needed. An account-compatible ChatGPT desktop plugin still needs to be packaged, installed and verified before this chat can control your workspace. Do not expose the database or MCP service over the internet.
+
+## Data
+A new installation starts empty intentionally. Export all data as JSON from the sidebar. The JSON export is a readable snapshot; automated re-import is not implemented. For a complete restorable backup, stop both server and MCP, then copy the entire data directory. To restore, stop both processes and replace the data directory using your backup. Data migration to Linux works with the same database file.
+The activity log records operations but is not tamper-proof. This is single-user software: no login, network binding, roles, cloud sync, file attachments, budget module, rich-text editing, full Markdown spec, or multi-user conflict handling yet.
+
+## Validation
+`npm test` runs storage tests. Node 24's built-in SQLite may display an experimental-feature notice on some builds.
+
+## One-time upgrade from v0.1
+Close your old Ground Zero terminal and any MCP process. Copy your current Ground Zero folder to a backup location. Extract the v0.2 ZIP over your existing folder, accepting replacements of application files. The ZIP contains no data or updates directory, so it does not replace your existing SQLite database. Launch with Start Ground Zero.cmd. The old direct server command will not support restarting for updates; use the launcher.
+
+## GitHub release channel (one-time setup)
+Choose a public repository named ground-zero under your GitHub account. Only application source/release packages belong there, never your actual workspace database or private signing key. A public repository means anyone can read the source; your private data stays on your PC.
+
+**Guided Windows setup:** install Git for Windows and GitHub CLI, then double-click Configure GitHub Updates.cmd and follow prompts. It signs into GitHub, confirms public repo creation, sets up the local signing keypair, creates the repo, stores the private signing key as an Actions secret, stages only known source files, and pushes main. If any step fails, stop and follow the manual steps rather than re-running blindly. The script will refuse to overwrite an existing repository. You can use the GitHub web UI instead.
+
+**Manual setup:**
+1. Create an empty public GitHub repository called ground-zero (or another name).
+2. From the Ground Zero folder run: `npm run configure-updates -- YOUR_USERNAME/ground-zero`. This creates `updates/signing-private.pem` and the corresponding public key and pins that public key in your updater configuration.
+3. In the new GitHub repository, add an Actions repository secret named `GROUND_ZERO_SIGNING_KEY` containing the contents of `updates/signing-private.pem`. Do not paste the key into a chat or commit it. Preserve a secure offline copy of both signing key files.
+4. Push the application source including hidden .github/workflows/release.yml and .gitignore to the main branch. Exclude data/, updates/, and any files containing personal information. Inspect staged files before pushing.
+5. When main receives a new package.json version, GitHub Actions runs the tests and signs and publishes a release asset named ground-zero-release.json. The app checks the public release URL on launch. On a failed or missing release, the local app continues working.
+6. Open Settings in Ground Zero and select Check for updates. An update notification appears only for a newer, correctly signed release. Accept and restart, or decline; a declined version remains available in Settings. The previous application version can be restored through Rollback.
+
+## Update security and recovery
+- The desktop launcher controls server restart. Packages are downloaded via HTTPS and checked against your pinned Ed25519 signing key, along with file SHA-256 hashes. Do not accept packages with invalid signatures.
+- Only approved application paths are eligible for auto-update; data/ and updates/ are excluded. No arbitrary scripts or commands are run by the update protocol other than starting the signed app server for a health test.
+- The updater makes a consistent SQLite snapshot and backs up application files before applying a release. It tests the new server using a temporary empty database. If the update fails or a journal is found on restart, it restores the backed-up application files. It never automatically overwrites your live database. Future schema migrations must be designed to remain compatible with rollback or explicitly migrate from a database backup.
+- Rollback is available after the first managed update; it switches application versions and preserves the live database. Keep backups as a precaution.
+- The stable launcher/updater and publishing scripts are not updated by release packages. If those themselves must change, a manual bootstrap update may be needed. Release packages currently support stable numeric versions only and a 30 MB download limit.
+- The application does not check for updates until a signed GitHub release channel is configured. No remote repository has been provisioned by this ZIP.
