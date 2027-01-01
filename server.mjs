@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { openStore, ApiError } from './store.mjs';
 import { current, config, check, previous, getState, setState } from './updater.mjs';
 import { makeBridge, RELAY_ORIGIN } from './lib/ai-bridge.mjs';
-const store=openStore();const bridge=makeBridge(store);const host='127.0.0.1';const port=Number(process.env.PORT||8787);const assets={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8']};
+const store=openStore();const bridge=makeBridge(store);const host='127.0.0.1';const port=Number(process.env.PORT||8787);const assets={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/hierarchy.js':['hierarchy.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8']};
 const json=(res,code,data)=>{res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data))};
 async function readBody(req){if(!String(req.headers['content-type']).startsWith('application/json'))throw new ApiError(415,'Use application/json');let body='';for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>1000000)throw new ApiError(413,'Request too large')}try{return JSON.parse(body)}catch{throw new ApiError(400,'Invalid JSON')}}
 let updateCache=null,updateBusy=false;
