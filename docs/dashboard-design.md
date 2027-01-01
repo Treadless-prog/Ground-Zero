@@ -1,0 +1,8 @@
+# ADR-009 — Custom Command Center (accepted)
+Approved by Darius, 2026-12-31. Workspace, area, uncategorized and project scopes include nested visible projects. Custom layout supports section reordering (drag handles or arrow buttons), collapse/expand and reset; preferences are local to each browser and persist across sessions.
+- Metrics: active-status projects, unfinished task records, overdue tasks, and upcoming deadlines (local calendar today through six days later, inclusive). Deadlines include unfinished tasks/projects and unachieved milestones. Task metrics count task records; task-based project progress still counts leaf tasks only.
+- Today's tasks start or are due today. Blocked work includes explicit blocked status and any unfinished prerequisites, including overrides. Completed and archived task records are excluded from active focus lists. Project cards show the root of each visible scoped hierarchy, progress and descendant milestone totals; completed projects remain available as overview cards.
+- Activity shows the ten latest matching events from the loaded activity history, labeling relay writes as ChatGPT. Scope follows each record's current project hierarchy.
+- Quick create offers areas/projects/tasks/documents/milestones/logs, defaulting to the current scope where applicable. A project is required for project-owned records.
+- Refresh on return, visibility/focus, or explicit refresh. Avoid replacing an open editor or active drag. No background polling for dashboard data.
+- No change to the installed application or release channel until release validation and approval. Browser-level and Windows upgrade/rollback validation remain release gates.

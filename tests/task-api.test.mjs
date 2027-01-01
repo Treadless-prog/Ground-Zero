@@ -21,6 +21,6 @@ test('HTTP task, milestone and progress routes expose actual data and clear depe
   assert.ok((await request('search?q=Prereq')).items.some(x=>x.id===q.id));
   assert.ok((await request('search?q=Separate&scope=project&scope_id='+p.id+'&type=milestones')).items.length===1);
   assert.equal((await request('search?q=Prereq&scope=wrong','GET',undefined,400)).error,'Invalid search scope');
-  for(const path of ['/task-ui.js','/hierarchy.js','/search-ui.js','/app.js'])assert.equal((await fetch(base+path)).status,200);
+  for(const path of ['/task-ui.js','/hierarchy.js','/search-ui.js','/dashboard.js','/app.js'])assert.equal((await fetch(base+path)).status,200);
  }finally{child.kill()}
 });

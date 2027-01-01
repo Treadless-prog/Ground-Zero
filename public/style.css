@@ -60,3 +60,49 @@
 .search-result mark{background:#49416d;color:#e1dbff;border-radius:3px;padding:0 1px}
 .search-archived-body{white-space:pre-wrap;overflow-wrap:anywhere;max-height:45vh;overflow:auto;margin-bottom:14px}
 @media(max-width:760px){.search-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.search-result-head{display:block}}
+
+/* Customizable command center */
+.dashboard-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:21px;flex-wrap:wrap}
+.dashboard-heading h1{font-size:32px;margin:0 0 3px;letter-spacing:-.045em;line-height:1.2;font-weight:680}
+.dashboard-heading p{margin:0;color:var(--muted);font-size:13px}
+.dashboard-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
+.dashboard-controls select{max-width:270px;padding:8px 10px;font-size:12px}
+.dashboard-controls button{white-space:nowrap;font-size:12px;padding:8px 10px}
+.dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.dashboard-section{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);min-width:0;padding:16px}
+.dashboard-section.dash-metrics,.dashboard-section.dash-projects{grid-column:1/-1}
+.dash-section-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.dash-section-head h2{font-size:16px;margin:0;font-weight:650;min-width:0}
+.dash-section-head>small{font-size:11px;color:var(--muted)}
+.dash-section-actions{margin-left:auto;display:flex;gap:4px;align-items:center}
+.dashboard-section.collapsed .dash-section-head{margin-bottom:0}
+.dash-toggle,.dash-move,.dash-drag{color:var(--muted);width:25px;height:25px;display:grid;place-items:center;border-radius:5px;padding:0}
+.dash-toggle:hover,.dash-move:not(:disabled):hover{background:var(--panel2);color:var(--text)}
+.dash-move:disabled{opacity:.35;cursor:default}
+.dash-drag{cursor:grab;font-size:18px}
+.dashboard-section.dash-drop{border-color:var(--accent);background:#1c2537}
+.dashboard-edit-note{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #36425c;background:#181f2d;border-radius:8px;padding:8px 12px;margin-bottom:14px;color:#c1cbe0;font-size:12px}
+.dash-section-body .metrics{margin:0;gap:10px}
+.dash-metrics .metric,.dashboard-project-grid .project-card{background:#11151d}
+.dashboard-project-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dashboard-project-grid .project-card p{min-height:21px;max-height:38px;margin:4px 0 10px}
+.card-milestone{margin-top:10px;font-size:11px;color:var(--amber)}
+.dash-empty{color:var(--muted);font-size:13px;padding:8px 0;margin:0}
+.dash-more{margin-top:10px}
+.dash-deadline{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.dash-deadline:last-child{border-bottom:0}
+.dash-deadline .grow{flex:1;min-width:0;text-align:left;padding:0}
+.dash-deadline strong,.dash-deadline small{display:block;overflow-wrap:anywhere}
+.dash-deadline small,.dash-deadline time{font-size:11px;color:var(--muted)}
+.dash-deadline time{white-space:nowrap}
+.dash-actor{display:grid;place-items:center;width:30px;height:30px;border-radius:6px;background:#232a36;color:var(--muted);font-size:11px;flex-shrink:0}
+.dash-actor.ai{background:#25374b;color:#a6d6ee}
+.dash-section-body .list-row{gap:7px}
+.dash-section-body .list-row .pill{font-size:10px;padding:3px 5px}
+#quickMenu{position:fixed;z-index:15;padding:5px;background:var(--panel2);border:1px solid #3e485a;border-radius:8px;box-shadow:0 12px 40px #0009;min-width:180px}
+#quickMenu button{display:flex;width:100%;align-items:center;gap:10px;text-align:left;padding:8px 12px;border-radius:5px;font-size:13px}
+#quickMenu button span{color:var(--accent);width:18px;text-align:center}
+#quickMenu button:hover,#quickMenu button:focus-visible{background:#303b52}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:1100px){.dashboard-project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.dashboard-grid{grid-template-columns:1fr}.dashboard-section.dash-metrics,.dashboard-section.dash-projects{grid-column:auto}.dashboard-project-grid{grid-template-columns:1fr}.dashboard-controls select{max-width:100%}.dashboard-heading h1{font-size:26px}}
