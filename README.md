@@ -1,9 +1,12 @@
-# Ground Zero — v0.3.0
+# Ground Zero — v0.4.0
 
-### v0.2.1 changes
-- Shows the last successful update check in Settings.
-- Avoids displaying a current-release message if a check failed.
-- Small signed release for end-to-end installation and rollback verification.
+## v0.4.0 highlights
+- Command Center dashboard with customizable, scoped sections.
+- Areas, nested projects, collapsible navigation, drag-and-drop, pinning and breadcrumbs.
+- Tasks, subtasks, cross-project dependencies, effort-based progress, milestones and visible completion controls.
+- Scoped full-text keyword search across project records.
+- Expanded ChatGPT relay with local approval for bulk edits, dependency overrides and project completion; AI activity auditing.
+- Signed update, database backup, migration and rollback tested with an isolated release candidate.
 Your local-first project workspace. This initial release is designed for one person, running on Windows first and Linux later.
 
 ## Run on Windows
@@ -25,7 +28,7 @@ Install Node.js 24, change into the extracted directory and run `npm start`. Ope
 - Local SQLite persistence in data/workspace.sqlite; no data leaves the app by default.
 - Local MCP stdio client with read/write tools through the running app’s permission-controlled bridge.
 
-## AI connection (not installed or verified in ChatGPT)
+## Optional local stdio MCP connection
 The MCP service is a first implementation of the stdio JSON-RPC interface. It can be tested separately with a compatible MCP client. Configure a local MCP server with command `node`, arguments containing the full path to mcp.mjs, working directory set to the Ground Zero folder. Keep Ground Zero running and enable AI access locally. The stdio client reads the pairing configuration locally and sends commands only to the loopback server, using the same approval and permission boundary as the private hosted relay. Set PORT if using a non-default port. Do not expose the database or MCP service over the internet.
 
 ## Data
@@ -33,7 +36,7 @@ A new installation starts empty intentionally. Export all data as JSON from the 
 The activity log records operations but is not tamper-proof. This is single-user software: no login, network binding, roles, cloud sync, file attachments, budget module, rich-text editing, full Markdown spec, or multi-user conflict handling yet.
 
 ## Validation
-`npm test` runs storage tests. Node 24's built-in SQLite may display an experimental-feature notice on some builds.
+`npm test` runs the automated test suite. Node 24's built-in SQLite may display an experimental-feature notice on some builds.
 
 ## One-time upgrade from v0.1
 Close your old Ground Zero terminal and any MCP process. Copy your current Ground Zero folder to a backup location. Extract the v0.2 ZIP over your existing folder, accepting replacements of application files. The ZIP contains no data or updates directory, so it does not replace your existing SQLite database. Launch with Start Ground Zero.cmd. The old direct server command will not support restarting for updates; use the launcher.
@@ -59,5 +62,5 @@ Choose a public repository named ground-zero under your GitHub account. Only app
 - The stable launcher/updater and publishing scripts are not updated by release packages. If those themselves must change, a manual bootstrap update may be needed. Release packages currently support stable numeric versions only and a 30 MB download limit.
 - The application does not check for updates until a signed GitHub release channel is configured. No remote repository has been provisioned by this ZIP.
 
-## ChatGPT relay (pilot)
-Enable AI access in Settings (read-only by default). Copy the pairing code and open the private Ground Zero Relay on the computer running the app. Paste it into the relay page and keep that tab open; browser local-network permissions may be required. Read/write mode must be enabled explicitly. Disabling access or resetting the code disconnects old sessions. The PC stays on loopback only. Never paste the pairing code in chat or share it. Commands and results travel through the private Site temporarily; avoid PHI, payment-card data and secrets. The relay does not provide deletion, archiving, shell, or generic network tools. With bridge protocol v2, areas, nested projects, milestones, scoped search, progress and advanced task fields are available. Bulk edits (1–25 operations), dependency overrides and completing projects require explicit local approval in Settings → AI approvals. The preview expires after 10 minutes, is invalidated by workspace changes, and applies atomically only if approved. The hosted relay tab may need refreshing after the release; older app versions retain routine v1 operations.
+## ChatGPT relay
+Enable AI access in Settings (read-only by default). Copy the pairing code and open the private Ground Zero Relay on the computer running the app. Paste it into the relay page and keep that tab open; browser local-network permissions may be required. Read/write mode must be enabled explicitly. Disabling access or resetting the code disconnects old sessions. The PC stays on loopback only. Never paste the pairing code in chat or share it. Commands and results travel through the private Site temporarily; avoid PHI, payment-card data and secrets. The relay does not provide deletion, archiving, shell, or generic network tools. With bridge protocol v2, areas, nested projects, milestones, scoped search, progress and advanced task fields are available. Bulk edits (1–25 operations), dependency overrides and completing projects require explicit local approval in Settings → AI approvals. The preview expires after 10 minutes, is invalidated by workspace changes, and applies atomically only if approved. The hosted relay tab may need refreshing after the release; older app versions retain routine v1 operations. Browser background throttling may interrupt the connection; keep the relay visible in a separate window if needed.
