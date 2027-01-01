@@ -1,4 +1,9 @@
-# Ground Zero — v0.2.0
+# Ground Zero — v0.2.1
+
+### v0.2.1 changes
+- Shows the last successful update check in Settings.
+- Avoids displaying a current-release message if a check failed.
+- Small signed release for end-to-end installation and rollback verification.
 Your local-first project workspace. This initial release is designed for one person, running on Windows first and Linux later.
 
 ## Run on Windows
