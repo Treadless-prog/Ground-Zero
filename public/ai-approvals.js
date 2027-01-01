@@ -5,8 +5,8 @@ function approvalPanel(){
  return '<div class="panel update-panel" id="aiApprovals" style="margin-top:18px"><h2>AI approvals</h2><p class="muted">Bulk changes, dependency overrides and project completion require local confirmation. Requests expire after ten minutes; database changes invalidate the preview.</p>'+(approvalError?'<p class="update-error">'+e(approvalError)+'</p>':'')+(cards||'<p class="muted">No pending requests.</p>')+'</div>';
 }
 async function pollAIApprovals(){
- if(document.hidden||approvalBusy)return;
- try{const next=await api('ai/approvals');const changed=JSON.stringify(next)!==JSON.stringify(pendingAIApprovals);pendingAIApprovals=next;const badge=$('#aiApprovalBadge');badge.hidden=!next.length;badge.textContent='AI approvals ('+next.length+')';if(changed&&state.page==='settings'&&!$('#editor').open){const panel=$('#aiApprovals');if(panel)panel.outerHTML=approvalPanel()}}catch(err){console.warn('AI approvals:',err.message)}
+ if(document.hidden||approvalBusy||$('#editor').open)return;
+ try{const next=await api('ai/approvals');const changed=JSON.stringify(next)!==JSON.stringify(pendingAIApprovals);pendingAIApprovals=next;const badge=$('#aiApprovalBadge');if(badge.hidden===!!next.length)badge.hidden=!next.length;const text='AI approvals ('+next.length+')';if(badge.textContent!==text)badge.textContent=text;if(changed&&state.page==='settings'&&!$('#editor').open){const panel=$('#aiApprovals');if(panel)panel.outerHTML=approvalPanel()}}catch(err){console.warn('AI approvals:',err.message)}
 }
 document.addEventListener('click',async ev=>{
  const b=ev.target.closest('[data-action]');if(!b||!['ai-approve','ai-decline'].includes(b.dataset.action)||approvalBusy)return;

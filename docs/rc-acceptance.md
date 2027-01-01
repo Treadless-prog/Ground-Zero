@@ -1,0 +1,4 @@
+# v0.4 acceptance follow-up
+Darius reported all seven Windows acceptance items passed on the first isolated candidate (automatic validation, Command Center, hierarchy navigation, drag/drop, search, dashboard customization, tasks/subtasks/milestones). User noted stuttering while scrolling a task and no obvious complete button.
+
+Changes: labeled Complete/Reopen in lists and independent board card controls; Save & complete/Reopen in existing leaf-task editor. Parent tasks show completion controlled by subtasks rather than offering a misleading manual toggle. Preserve board horizontal scroll on same-project rerender. Fixed editor header/footer, one scrollable field pane, no backdrop blur during modal, no polling UI while modal is open. These are targeted mitigations; actual Windows scrolling improvement must be rechecked. No stable release until owner approval. Real database backup and live hosted relay protocol 2 still require acceptance.

@@ -22,6 +22,24 @@ function taskDetails(t){
  return pieces.join(' · ');
 }
 function taskStatus(t){return t.effective_status??t.status}
+// A parent task with active subtasks is calculated, not independently toggled.
+function taskCompletionState(t){
+ if(t.subtask_count>0)return {managed:true,label:t.status==='done'?'Completed by subtasks':'Complete subtasks',hint:'Parent task completion is calculated from subtasks and prerequisites.'};
+ return {managed:false,label:t.status==='done'?'Reopen':'Complete',hint:t.status==='done'?'Reopen this task':'Mark this task complete'};
+}
+function taskCompletionMarkup(t){
+ const c=taskCompletionState(t);
+ return c.managed?'<span class="task-managed" title="'+e(c.hint)+'">'+e(c.label)+'</span>':'<button type="button" class="task-completion '+(t.status==='done'?'task-completed':'')+'" data-action="toggle-task" data-id="'+e(t.id)+'" aria-label="'+e(c.hint+': '+t.title)+'" title="'+e(c.hint)+'"><span aria-hidden="true">'+(t.status==='done'?'↶':'✓')+'</span> '+e(c.label)+'</button>';
+}
+function taskCard(t){
+ return '<article class="task-card" draggable="true" data-task="'+e(t.id)+'"><button type="button" class="task-card-open" data-action="edit" data-type="tasks" data-id="'+e(t.id)+'"><strong>'+e(taskPath(t))+'</strong>'+(taskDetails(t)?'<small class="task-detail">'+e(taskDetails(t))+'</small>':'')+(t.tags?.length?'<small class="task-detail">'+e(t.tags.join(' · '))+'</small>':'')+'</button><footer>'+pill(t.priority)+'<span>'+date(t.due)+'</span></footer><div class="task-card-actions">'+taskCompletionMarkup(t)+'</div></article>';
+}
+function editorCompletionState(row){
+ if(!row?.id)return {visible:false,label:'',status:''};
+ const c=taskCompletionState(row);
+ return {visible:!c.managed,label:row.status==='done'?'Save & reopen':'Save & complete',status:row.status==='done'?'todo':'done'};
+}
+
 function taskGuard(t,status){
  if(!t.unmet_dependencies?.length||t.override_dependencies||!['in-progress','review','done'].includes(status))return {};
  return confirm('This task has '+t.unmet_dependencies.length+' unfinished prerequisite(s). Override the dependency warning? This will be recorded in activity.')?{override_dependencies:true}:null;

@@ -30,7 +30,7 @@ function openSearch(){
  const tags=[...new Set(state.tasks.flatMap(t=>t.tags??[]))].sort();
  $('#editorFields').innerHTML='<input id="searchInput" placeholder="Search keywords or &quot;exact phrase&quot;…" aria-label="Search keywords" autocomplete="off" maxlength="240">'+
  '<div class="search-filters">'+selectSearch('searchScope','Scope',searchScopeOptions())+selectSearch('searchType','Type',[['','All types'],...Object.entries(searchTypes)])+selectSearch('searchStatus','Status',statusOptions)+selectSearch('searchPriority','Priority',[['','Any priority'],...['low','normal','high','urgent'].map(x=>[x,human(x)])])+selectSearch('searchTag','Tag',[['','Any tag'],...tags.map(x=>[x,x])])+'<label class="search-archive"><input id="searchArchived" type="checkbox"> Include archived</label></div><div id="searchSummary" role="status" class="muted"></div><div id="results" class="search-results" aria-live="polite"><p class="muted">Start typing to search.</p></div>';
- $('#archiveBtn').style.visibility='hidden';$('#editorForm').querySelector('[type=submit]').style.display='none';dialog.classList.add('search-dialog');dialog.showModal();$('#searchInput').focus();
+ $('#archiveBtn').style.visibility='hidden';$('#editorForm').querySelector('#editorSave').style.display='none';dialog.classList.add('search-dialog');dialog.showModal();$('#searchInput').focus();
  $('#searchInput').addEventListener('input',scheduleSearch);
  $('#searchInput').addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key==='ArrowDown'){ev.preventDefault();$('#results .search-result')?.focus()}});
  for(const id of ['searchScope','searchType','searchStatus','searchPriority','searchTag','searchArchived'])$('#'+id).addEventListener('change',scheduleSearch);
@@ -68,7 +68,7 @@ async function openSearchResult(type,id,archived){
   const msg=document.createElement('p');msg.className='muted';msg.textContent='Archived item · read-only preview';
   const body=document.createElement('div');body.className='search-archived-body';body.textContent=r.body??r.description??'';
   const action=document.createElement('button');action.type='button';action.className='secondary';action.dataset.action='search-archive';action.textContent='Open archive';
-  $('#editorFields').append(msg,body,action);$('#archiveBtn').style.visibility='hidden';$('#editorForm').querySelector('[type=submit]').style.display='none';$('#editor').showModal();return;
+  $('#editorFields').append(msg,body,action);$('#archiveBtn').style.visibility='hidden';$('#editorForm').querySelector('#editorSave').style.display='none';$('#editor').showModal();return;
  }
  if(type==='areas')openArea(id);
  else if(type==='projects'){state.tab='tasks';nav('project',id)}
