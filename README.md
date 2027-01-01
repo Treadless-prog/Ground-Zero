@@ -1,4 +1,4 @@
-# Ground Zero — v0.2.1
+# Ground Zero — v0.3.0
 
 ### v0.2.1 changes
 - Shows the last successful update check in Settings.
@@ -58,3 +58,6 @@ Choose a public repository named ground-zero under your GitHub account. Only app
 - Rollback is available after the first managed update; it switches application versions and preserves the live database. Keep backups as a precaution.
 - The stable launcher/updater and publishing scripts are not updated by release packages. If those themselves must change, a manual bootstrap update may be needed. Release packages currently support stable numeric versions only and a 30 MB download limit.
 - The application does not check for updates until a signed GitHub release channel is configured. No remote repository has been provisioned by this ZIP.
+
+## ChatGPT relay (pilot)
+Enable AI access in Settings (read-only by default). Copy the pairing code and open the private Ground Zero Relay on the computer running the app. Paste it into the relay page and keep that tab open; browser local-network permissions may be required. Read/write mode must be enabled explicitly. Disabling access or resetting the code disconnects old sessions. The PC stays on loopback only. Never paste the pairing code in chat or share it. Commands and results travel through the private Site temporarily; avoid PHI, payment-card data and secrets. The relay does not provide deletion, archiving, shell, or generic network tools.
