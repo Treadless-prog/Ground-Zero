@@ -31,3 +31,13 @@
 .crumb-separator{color:#505b70;flex-shrink:0}
 .head-actions{flex-shrink:0}
 @media(max-width:760px){.shell{grid-template-columns:1fr}aside{width:min(286px,90vw)}}
+
+.board{grid-template-columns:repeat(6,minmax(200px,1fr))}
+.pill.blocked{color:var(--red);background:#382528}
+.pill.achieved{color:var(--green);background:#163629}
+.task-detail{display:block;color:var(--muted);font-size:11px;margin:0 0 7px;overflow-wrap:anywhere}
+#editorFields input[type=checkbox]{width:auto;accent-color:var(--accent)}
+#editorFields select[multiple]{min-height:115px}
+#editorError:not(:empty){margin-top:10px;font-size:13px}
+.project-progress-summary{margin-bottom:14px}
+.project-progress-summary .progress-label{margin-top:0}
