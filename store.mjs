@@ -78,7 +78,13 @@ export function openStore(path=defaultDb,{forceSearchFallback=false}={}){
   if(out.archived===1&&existing&&db.prepare('SELECT id FROM projects WHERE parent_id=? AND archived=0 LIMIT 1').get(existing.id))throw new ApiError(409,'Move or archive active subprojects before archiving this project');
  }else{const p=get('projects',out.project_id??existing?.project_id);if(!projectVisible(p.id))throw new ApiError(409,'Project or an ancestor is archived');}return out;}
  function record(type,row,action,actor){db.prepare('INSERT INTO activity VALUES(?,?,?,?,?,?,?,?)').run(randomUUID(),type,row.id,type==='projects'?row.id:type==='areas'?'':row.project_id,action,actor,row.name??row.title,new Date().toISOString());}
- function transaction(fn){db.exec('BEGIN IMMEDIATE');try{const r=fn();db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}}
+ let transactionDepth=0;
+ function transaction(fn,{preview=false}={}){
+  const nested=transactionDepth>0,point='gz_tx_'+transactionDepth;
+  db.exec(nested?'SAVEPOINT '+point:'BEGIN IMMEDIATE');transactionDepth++;
+  const rollback=()=>{if(nested)db.exec('ROLLBACK TO '+point+'; RELEASE '+point);else db.exec('ROLLBACK')};
+  try{const r=fn();if(preview)rollback();else db.exec(nested?'RELEASE '+point:'COMMIT');return r}catch(e){rollback();throw e}finally{transactionDepth--}
+ }
  function insertRow(type,row){const keys=Object.keys(row);db.prepare(`INSERT INTO ${type} (${keys.join(',')}) VALUES (${keys.map(()=>'?').join(',')})`).run(...Object.values(row));}
  function updateRow(type,id,data){db.prepare(`UPDATE ${type} SET ${Object.keys(data).map(k=>`${k}=?`).join(',')} WHERE id=?`).run(...Object.values(data),id);}
  function taskMutation(id,body,actor){
@@ -188,5 +194,5 @@ export function openStore(path=defaultDb,{forceSearchFallback=false}={}){
  }
  function activity(project_id){return project_id?db.prepare('SELECT * FROM activity WHERE project_id=? ORDER BY created_at DESC LIMIT 100').all(project_id):db.prepare('SELECT * FROM activity ORDER BY created_at DESC LIMIT 100').all();}
  function snapshot(){return Object.fromEntries([...Object.keys(entities).map(t=>[t,list(t,{archived:true})]),['activity',db.prepare('SELECT * FROM activity ORDER BY created_at DESC').all()]]);}
- return {db,get,create,update,list,activity,snapshot,projectVisible,scopeProjects,progress,allProgress,search};
+ return {db,get,create,update,list,activity,snapshot,projectVisible,scopeProjects,progress,allProgress,search,transaction};
 }
