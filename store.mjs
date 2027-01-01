@@ -3,6 +3,7 @@ import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import {taskGraph,evaluateTasks,summarizeWork} from './lib/task-engine.mjs';
+import {initSearchIndex,parseSearch,searchableTypes} from './lib/search-index.mjs';
 export const defaultDb = process.env.WORKSPACE_DB === ':memory:' ? ':memory:' : resolve(process.env.WORKSPACE_DB || 'data/workspace.sqlite');
 export const entities = {
  areas:{fields:{name:'text',description:'string',color:'color',archived:'bool'},defaults:{description:'',color:'#818cf8',archived:0},required:['name']},
@@ -13,7 +14,7 @@ export const entities = {
  logs:{fields:{project_id:'id',title:'text',body:'long',kind:['note','decision','milestone','issue'],archived:'bool'},defaults:{body:'',kind:'note',archived:0},required:['project_id','title']}
 };
 export class ApiError extends Error { constructor(status,message){super(message);this.status=status;} }
-export function openStore(path=defaultDb){
+export function openStore(path=defaultDb,{forceSearchFallback=false}={}){
  if(path!==':memory:')mkdirSync(dirname(path),{recursive:true});
  const db=new DatabaseSync(path); db.exec(`PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;
  CREATE TABLE IF NOT EXISTS projects(id TEXT PRIMARY KEY,name TEXT NOT NULL,description TEXT NOT NULL,status TEXT NOT NULL,color TEXT NOT NULL,due TEXT NOT NULL,archived INTEGER NOT NULL,created_at TEXT NOT NULL,updated_at TEXT NOT NULL);
@@ -47,6 +48,7 @@ export function openStore(path=defaultDb){
   db.exec('CREATE INDEX IF NOT EXISTS projects_area_idx ON projects(area_id); CREATE INDEX IF NOT EXISTS projects_parent_idx ON projects(parent_id);');
   db.exec('COMMIT');
  } catch(e){db.exec('ROLLBACK');db.close();throw e}
+ let searchIndex;try{searchIndex=initSearchIndex(db,{forceFallback:forceSearchFallback})}catch(e){db.close();throw e}
  const spec=type=>{if(!Object.hasOwn(entities,type))throw new ApiError(404,'Unknown resource');return entities[type]};
  function rawGet(type,id){spec(type);const r=db.prepare(`SELECT * FROM ${type} WHERE id=?`).get(id);if(!r)throw new ApiError(404,'Record not found');return r;}
  function taskRows(){
@@ -142,6 +144,40 @@ export function openStore(path=defaultDb){
    return (!scope||scope.has(project))&&(archived||projectVisible(project));
   }).map(r=>views?views.get(r.id):r);
  }
+ function search({q='',scope='workspace',scope_id='',type='',status='',priority='',tag='',include_archived=false,limit=50}={}){
+  if(!['workspace','area','project','uncategorized'].includes(scope))throw new ApiError(400,'Invalid search scope');
+  if(type&&!searchableTypes.includes(type))throw new ApiError(400,'Invalid record type');
+  if(typeof status!=='string'||typeof priority!=='string'||typeof tag!=='string'||tag.length>80)throw new ApiError(400,'Invalid search filters');
+  if(typeof include_archived!=='boolean'||!Number.isInteger(limit)||limit<1||limit>100)throw new ApiError(400,'Invalid search options');
+  const parsed=parseSearch(q);
+  const projectMap=new Map(db.prepare('SELECT * FROM projects').all().map(r=>[r.id,r]));
+  const areaMap=new Map(db.prepare('SELECT * FROM areas').all().map(r=>[r.id,r]));
+  let scopeIds=null;
+  if(scope==='project'||scope==='area'){
+   if(!scope_id)throw new ApiError(400,'Search scope requires an ID');
+   scopeIds=scopeProjects({[scope==='area'?'area_id':'scope_project_id']:scope_id,archived:include_archived});
+  }else if(scope==='uncategorized'){
+   scopeIds=new Set();for(const p of projectMap.values())if(!p.parent_id&&!p.area_id)for(const id of scopeProjects({scope_project_id:p.id,archived:include_archived}))scopeIds.add(id);
+  }
+  const items=[];let more=false,views;
+  const lineage=id=>{const path=[],seen=new Set();while(id&&projectMap.has(id)&&!seen.has(id)){seen.add(id);const p=projectMap.get(id);path.unshift(p);id=p.parent_id}return path};
+  for(const candidate of searchIndex.candidates(parsed)){
+   const kind=candidate.kind;if(type&&kind!==type)continue;
+   const raw=rawGet(kind,candidate.record_id),projectId=kind==='projects'?raw.id:raw.project_id;
+   if(scopeIds&&(kind==='areas'?scope!=='area'||raw.id!==scope_id:!scopeIds.has(projectId)))continue;
+   const path=lineage(projectId),area=areaMap.get(path[0]?.area_id);
+   const archived=!!raw.archived||path.some(x=>x.archived)||!!area?.archived;
+   if(archived&&!include_archived)continue;
+   let row=raw;
+   if(kind==='tasks'){views??=taskView();row=views.get(raw.id)}
+   if(status&&(row.effective_status??row.status)!==status)continue;
+   if(priority&&row.priority!==priority)continue;
+   if(tag&&!(row.tags??[]).some(t=>t.toLowerCase()===tag.trim().toLowerCase()))continue;
+   if(items.length===limit){more=true;break}
+   items.push({type:kind,id:raw.id,title:candidate.title,title_segments:candidate.title_segments,snippet_segments:candidate.snippet_segments,tag_segments:candidate.tag_segments,project_id:projectId??null,path:kind==='areas'?['Workspace',raw.name]:['Workspace',area?.name??'Uncategorized',...path.map(p=>p.name)],archived,status:row.effective_status??row.status??null,priority:row.priority??null,tags:row.tags??[]});
+  }
+  return {items,more,engine:searchIndex.engine};
+ }
  function progress(project_id){
   const project=get('projects',project_id),ids=scopeProjects({scope_project_id:project_id});
   return summarizeWork([...taskView().values()],ids,project.progress_override);
@@ -152,5 +188,5 @@ export function openStore(path=defaultDb){
  }
  function activity(project_id){return project_id?db.prepare('SELECT * FROM activity WHERE project_id=? ORDER BY created_at DESC LIMIT 100').all(project_id):db.prepare('SELECT * FROM activity ORDER BY created_at DESC LIMIT 100').all();}
  function snapshot(){return Object.fromEntries([...Object.keys(entities).map(t=>[t,list(t,{archived:true})]),['activity',db.prepare('SELECT * FROM activity ORDER BY created_at DESC').all()]]);}
- return {db,get,create,update,list,activity,snapshot,projectVisible,scopeProjects,progress,allProgress};
+ return {db,get,create,update,list,activity,snapshot,projectVisible,scopeProjects,progress,allProgress,search};
 }
